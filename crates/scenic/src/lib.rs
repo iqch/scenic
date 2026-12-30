@@ -39,3 +39,27 @@ pub trait Resolver { fn load(&self, asset: &str) -> Result<Document>; }
 pub fn compose_layers(resolver: &impl Resolver, assets: &[String], local: &Document) -> Result<Document> { let mut out = Document::default(); for asset in assets { out = out.overlay(&resolver.load(asset)?); } Ok(out.overlay(local)) }
 /// Held sampling: keys are numeric frame/time values; interpolation is application-specific.
 pub fn held_sample(samples: &BTreeMap<String, Value>, time: f64) -> Option<&Value> { samples.iter().filter_map(|(k,v)| { let t = k.parse::<f64>().ok()?; (t.is_finite() && t <= time).then_some((t,v)) }).max_by(|a,b| a.0.total_cmp(&b.0)).map(|(_,v)| v) }
+
+/// ASCII identifier used for object names.
+pub fn is_identifier(name: &str) -> bool {
+    let mut chars = name.bytes();
+    chars.next().is_some_and(|c| c.is_ascii_alphabetic() || c == b'_') && chars.all(|c| c.is_ascii_alphanumeric() || c == b'_')
+}
+pub fn unique_name(base: &str, mut occupied: impl FnMut(&str) -> bool) -> String {
+    let base = if is_identifier(base) { base } else { "Object" };
+    if !occupied(base) { return base.into(); }
+    (1..).map(|i| format!("{base}_{i}")).find(|n| !occupied(n)).unwrap()
+}
+impl Document {
+    pub fn validate_names(&self) -> Result<()> {
+        fn visit(nodes: &[Prim]) -> Result<()> {
+            let mut names = std::collections::HashSet::new();
+            for n in nodes {
+                if !is_identifier(&n.name) || !names.insert(&n.name) { return Err(err(format!("Invalid or duplicate prim name: {}", n.name))); }
+                visit(&n.children)?;
+            }
+            Ok(())
+        }
+        visit(&self.roots)
+    }
+}

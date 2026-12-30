@@ -38,3 +38,5 @@ def Document "Document" {
 
 ## Анимация
 `float opacity.timeSamples = {1: 0.0, 24: 1.0}`. held_sample выбирает последнюю выборку не позднее заданного времени. До первой выборки возвращается None. Интерполяция остаётся приложению.
+
+Names: ASCII identifiers, unique among siblings. Invalid names are rejected. Stable internal prim paths are retained by the editor.

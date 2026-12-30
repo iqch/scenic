@@ -1,8 +1,8 @@
 param([ValidateSet('build','test','validate','publish')][string]$Mode = 'build')
 $ErrorActionPreference = 'Continue'
 $env:CARGO_TERM_COLOR = 'never'
-$revision = 'SC-R1'
-$commitMessage = 'SC-R1: Initial scene format'
+$revision = 'SC-R2'
+$commitMessage = 'SC-R2: Initial scene format'
 $revisionFiles = @(
     '.gitignore'
     'CHANGELOG.md'
