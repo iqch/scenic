@@ -29,6 +29,7 @@ pub struct Schema { pub required: BTreeMap<String, String> }
 #[derive(Debug, Clone, Default)]
 pub struct Schemas(pub BTreeMap<String, Schema>);
 impl Schemas { pub fn validate(&self, doc: &Document) -> Result<()> { fn visit(reg: &Schemas, nodes: &[Prim]) -> Result<()> { for n in nodes { if let Some(s) = reg.0.get(&n.kind) { for (name, ty) in &s.required { if n.properties.get(name).map(|p| &p.type_name) != Some(ty) { return Err(err(format!("{}: missing or invalid {name}", n.name))); } } } visit(reg, &n.children)?; } Ok(()) } visit(self, &doc.roots) } }
+mod json;
 mod text;
 pub use text::{parse, write};
 mod blob;
