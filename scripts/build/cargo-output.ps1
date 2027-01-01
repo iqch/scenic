@@ -1,8 +1,8 @@
 param([ValidateSet('build','test','validate','publish')][string]$Mode = 'build')
 $ErrorActionPreference = 'Continue'
 $env:CARGO_TERM_COLOR = 'never'
-$revision = 'SC-R2'
-$commitMessage = 'SC-R2: Initial scene format'
+$revision = 'SC-R7'
+$commitMessage = 'SC-R7: Shared attribute animation codec and evaluation'
 $revisionFiles = @(
     '.gitignore'
     'CHANGELOG.md'
@@ -16,6 +16,8 @@ $revisionFiles = @(
     'clippy.toml'
     'crates/scenic/Cargo.toml'
     'crates/scenic/src/lib.rs'
+    'crates/scenic/src/json.rs'
+    'crates/scenic/src/animation.rs'
     'crates/scenic/src/text.rs'
     'crates/scenic/src/blob.rs'
     'docs/FORMAT.md'
