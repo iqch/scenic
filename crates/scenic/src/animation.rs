@@ -88,6 +88,7 @@ fn typed<'a>(p:&'a Prim,name:&str,ty:&str)->Result<&'a Value>{
 fn track(p:&Prim,i:usize,times:&[f64])->Result<Track>{
     let field=format!("float{i}");
     if !p.properties.contains_key(&field){return Ok(Track::default());}
+    if let Some(prop)=p.properties.get(&field).filter(|a|a.type_name=="float"){number(&prop.value)?;return Ok(Track::default());}
     let rows=array(typed(p,&field,"json[]")?)?;
     if rows.len()!=times.len(){return Err(err("key count mismatch"));}
     let common=format!("{field}_common");
@@ -135,7 +136,12 @@ impl Document{
             None=>vec![Track::default();base.len()],
             Some(s) if s.type_name!=prop.type_name=>return Err(err("sample type mismatch")),
             Some(Property{value:Value::Map(m),..})=>inline(m,base.len())?,
-            Some(Property{value:Value::Path(path),..})=>linked(self.find(path).ok_or_else(||err(format!("missing curve {path}")))?,base.len())?,
+            Some(Property{value:Value::Path(path),..})=>{
+                let curve=self.find(path).ok_or_else(||err(format!("missing curve {path}")))?;
+                let tracks=linked(curve,base.len())?;
+                for (i,b) in base.iter_mut().enumerate(){if let Some(p)=curve.properties.get(&format!("float{}",i+1)).filter(|p|p.type_name=="float"){*b=number(&p.value)?;}}
+                tracks
+            },
             _=>return Err(err("expected sample map or curve path")),
         };
         Ok(Attribute{base,tracks})
@@ -274,4 +280,12 @@ pub fn bind_curve(owner:&mut Prim,name:&str,path:&str)->Result<()>{
     let ty=owner.properties.get(name).ok_or_else(||err("missing animation base"))?.type_name.clone();
     put(owner,&format!("{name}.timesamples"),&ty,Value::Path(path.into()));
     Ok(())
+}
+
+/// Encode unkeyed components as explicit constants without creating keys.
+pub fn curve_prim_with_base(name:&str,tracks:&[Track],base:&[f64])->Result<Prim>{
+    if tracks.len()!=base.len(){return Err(err("base dimension mismatch"));}
+    let mut p=curve_prim(name,tracks)?;
+    for (i,(track,value)) in tracks.iter().zip(base).enumerate(){if track.keys.is_empty(){put(&mut p,&format!("float{}",i+1),"float",atom(finite(*value)?));}}
+    Ok(p)
 }
