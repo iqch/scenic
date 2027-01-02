@@ -1,3 +1,6 @@
+## SC-R10
+Typed numeric array blobs; opt-in write_packed, transparent parse.
+
 # Изменения
 
 ## SC-R6

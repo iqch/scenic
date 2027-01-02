@@ -19,6 +19,7 @@ $revisionFiles = @(
     'crates/scenic/src/json.rs'
     'crates/scenic/src/animation.rs'
     'crates/scenic/src/text.rs'
+    'crates/scenic/src/packed.rs'
     'crates/scenic/src/blob.rs'
     'docs/FORMAT.md'
     'docs/COMPOSITION.md'

@@ -122,3 +122,6 @@ def Document "Document" {
 
 ### Цвет и постоянные компоненты
 `color3c` — RGB 0–255 целыми; `color3f` — RGB 0–255 с дробными компонентами. `float2` — позиция. В `AnimationCurveNf` неанимируемая компонента записывается как `float floatN = value`; она переопределяет соответствующую базовую компоненту при вычислении.
+
+## Typed packed arrays
+`write_packed` stores supported nonempty numeric arrays using `blob(encoding = "base64", layout = "f32le", count = N, data = "...")`. The property retains its declared array type. Count is the number of tuples or scalars, not components. Components are interleaved in little-endian order. `parse` expands these into ordinary arrays and validates layout and byte length. `write` remains textual. Unsupported or nonfinite arrays remain textual. Base64 is an inline binary encoding, not an external binary file.
