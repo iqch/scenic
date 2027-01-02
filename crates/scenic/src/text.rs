@@ -22,7 +22,7 @@ fn val(v:&Value)->String{match v{Value::Atom(s)=>s.clone(),Value::String(s)=>quo
 fn property_name(s:&str)->String {
     if !s.is_empty() && !s.chars().any(|c| c.is_whitespace() || "{}[]()=,:;\"<>@#".contains(c)) { s.to_owned() } else { quote(s) }
 }
-fn property_value(p:&Property,packed:bool)->String { if packed { if let Some(blob)=crate::packed::pack(&p.type_name,&p.value) { return val(&blob); } } if p.type_name=="json" { if let Value::String(raw)=&p.value { return raw.clone(); } } val(&p.value) }
+fn property_value(p:&Property,packed:bool)->String { if packed { if let Some(blob)=crate::packed::pack(&p.type_name,&p.value) { return val(&blob); } } if p.type_name=="json[]" { return json_value(&p.value); } if p.type_name=="json" { if let Value::String(raw)=&p.value { return raw.clone(); } } val(&p.value) }
 fn prim(out:&mut String,p:&Prim,depth:usize,packed:bool){let pad="    ".repeat(depth);out.push_str(&format!("{pad}{} {} {}",p.specifier,p.kind,quote(&p.name)));if !p.metadata.is_empty(){out.push_str(&format!(" ({})",map(&p.metadata)));}out.push_str(&format!("\n{pad}{{\n"));for (k,v) in &p.properties{out.push_str(&format!("{pad}    {} {} = {}\n",v.type_name,property_name(k),property_value(v,packed)));}for c in &p.children{prim(out,c,depth+1,packed);}out.push_str(&format!("{pad}}}\n"));}
 fn write_impl(d:&Document,packed:bool)->String{let mut out=String::from("#scenic 1.0\n");if !d.metadata.is_empty(){out.push_str(&format!("({})\n",map(&d.metadata)));}for p in &d.roots{prim(&mut out,p,0,packed);}out}
 
@@ -30,3 +30,17 @@ fn write_impl(d:&Document,packed:bool)->String{let mut out=String::from("#scenic
 pub fn write(d:&Document)->String { write_impl(d,false) }
 /// Write supported numeric arrays as typed little-endian blobs.
 pub fn write_packed(d:&Document)->String { write_impl(d,true) }
+
+pub(crate) fn animation_object(raw:&str)->Result<Value>{
+    let mut parser=P{t:lex(raw)?,i:0};
+    let v=parser.value(0)?;
+    if parser.peek().is_some(){return Err(err("extra data after animation key"));}
+    Ok(v)
+}
+pub(crate) fn json_value(v:&Value)->String{
+    match v {
+        Value::Map(m)=>format!("{{{}}}",m.iter().map(|(k,v)|format!("{}:{}",quote(k),json_value(v))).collect::<Vec<_>>().join(",")),
+        Value::Array(a)=>format!("[{}]",a.iter().map(json_value).collect::<Vec<_>>().join(",")),
+        _=>val(v),
+    }
+}

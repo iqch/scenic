@@ -1,8 +1,8 @@
 param([ValidateSet('build','test','validate','publish')][string]$Mode = 'build')
 $ErrorActionPreference = 'Continue'
 $env:CARGO_TERM_COLOR = 'never'
-$revision = 'SC-R9'
-$commitMessage = 'SC-R9: Shared attribute animation codec and evaluation'
+$revision = 'SC-R12'
+$commitMessage = 'SC-R12: Restore animation text helpers and JSON array output'
 $revisionFiles = @(
     '.gitignore'
     'CHANGELOG.md'

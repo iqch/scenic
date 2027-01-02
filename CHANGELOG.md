@@ -1,3 +1,9 @@
+## SC-R12
+Restore animation_object, json_value and JSON array serialization without removing packed arrays.
+
+## SC-R11
+Restore SC-R9 animation API alongside SC-R10 packed arrays.
+
 ## SC-R10
 Typed numeric array blobs; opt-in write_packed, transparent parse.
 
